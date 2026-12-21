@@ -219,13 +219,28 @@ const sassets={upload:async file=>{
   c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   const id='img'+Date.now();await sdb.doc('img/'+id).set(c.toDataURL('image/jpeg',.75));return {id};
 }};
-function readImage(file){
+function loadImage(src){
   return new Promise((ok,no)=>{
-    const img=new Image(),url=URL.createObjectURL(file);
-    const fail=()=>{URL.revokeObjectURL(url);no(new Error('صيغة الصورة غير مدعومة، استخدم JPG أو PNG'))};
-    img.onload=()=>{if(!img.width||!img.height)return fail();URL.revokeObjectURL(url);ok(img)};
-    img.onerror=fail;img.src=url;
+    const img=new Image();
+    img.onload=()=>img.width&&img.height?ok(img):no(new Error('empty'));
+    img.onerror=()=>no(new Error('decode'));img.src=src;
   });
+}
+const dataUrl=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(new Error('read'));r.readAsDataURL(blob)});
+const script=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('load'))};document.head.append(e)});
+async function readImage(file){
+  let url;
+  try{url=await dataUrl(file)}catch{throw new Error('تعذّرت قراءة الملف، نزّل الصورة إلى جهازك ثم اخترها من جديد')}
+  try{return await loadImage(url)}catch{}
+  const head=await file.slice(4,12).text();
+  if(/^ftyp(hei|hev|mif|msf)/.test(head)||/\.hei[cf]$/i.test(file.name)){
+    try{
+      if(!window.heic2any)await script('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');
+      const jpg=await window.heic2any({blob:file,toType:'image/jpeg',quality:.85});
+      return await loadImage(await dataUrl([].concat(jpg)[0]));
+    }catch{throw new Error('تعذّر تحويل صورة HEIC، التقط لقطة شاشة لها وارفع اللقطة')}
+  }
+  throw new Error('تعذّر فتح الصورة «'+file.name+'» ('+(file.type||'نوع غير معروف')+')، استخدم JPG أو PNG');
 }
 const assetUrl=id=>data['img/'+id]||'';
 window.claude={use:async n=>n==='db'?sdb:n==='assets'?sassets:{canEdit:async()=>!!token}};
