@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مكتبة الكتب العائمة</title>
-<meta name="claude:search" content="مكتبة عربية بكتب ثلاثية الأبعاد عائمة. المس كتابًا لترى ظهره، واقرأ صفحاته الأولى أو اطلبه، ولمحرري الموقع غرفة إدارة لإضافة الكتب وأغلفتها. A floating 3D bookshop with an admin room.">
+<meta name="claude:search" content="مكتبة عربية بكتب ثلاثية الأبعاد عائمة. المس كتابًا لتراه عن قرب وتقلبه، واقرأ صفحاته الأولى أو اطلبه، ولمحرري الموقع غرفة إدارة لإضافة الكتب وأغلفتها. A floating 3D bookshop with an admin room.">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
@@ -31,7 +31,15 @@ body{background-size:cover;background-position:center}
 .face,.edge,.back{position:absolute;inset:0;border-radius:8px 3px 3px 8px}
 .face{display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:24px;line-height:1.5;color:#fbe3ae;background-size:cover;background-position:center;transform:translateZ(12px);box-shadow:inset -10px 0 0 #0003;text-shadow:0 2px 6px #000}
 .back{display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:20px;line-height:1.5;color:#fbe3ae;background-size:cover;background-position:center;transform:translateZ(-12px) rotateY(180deg);box-shadow:0 20px 30px #0008;text-shadow:0 2px 6px #000}
-.item .book.flipped{transform:rotateY(180deg)}
+.item .book{display:block}
+#look{justify-content:safe center}
+#lookClose{flex:none;background:#d62839;color:#fff;font-weight:700;padding:6px 44px}
+#lookBook{display:block;flex:none;width:min(82vw,380px,calc((100dvh - 230px)*.667));aspect-ratio:2/3;padding:0;background:none;perspective:1600px}
+#lookVol{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s}
+#lookBook[aria-pressed=true] #lookVol{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-size:34px;line-height:1.5;color:#fbe3ae;background-size:cover;background-position:center;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-shadow:0 2px 6px #000}
+#lookBack{transform:rotateY(180deg)}
+@media (prefers-reduced-motion:reduce){#lookVol{transition:none}}
 #list .row{flex-wrap:wrap}
 .edge{right:auto;width:24px;border-radius:0;transform-origin:left;transform:translateZ(12px) rotateY(90deg);background:repeating-linear-gradient(90deg,#fbf6e9 0 2px,#c4b898 2px 3px)}
 .overlay{position:fixed;inset:0;background:#081326f2;z-index:5;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 30px;display:flex;flex-direction:column;align-items:center;gap:16px}
@@ -77,7 +85,9 @@ button.danger{background:none;color:#ff9d9d;border:1px solid #8c4450}
 @keyframes twinkle{50%{opacity:.1;transform:scale(.4)}}
 .spark{position:fixed;z-index:10;width:7px;height:7px;border-radius:50%;background:#ffd87a;box-shadow:0 0 10px #ffd87a;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#order{z-index:6;justify-content:center}
+#order{z-index:6;justify-content:safe center}
+#cartBtn{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:4;font-weight:700;font-size:18px;box-shadow:0 4px 20px #0008}
+#note{padding-bottom:70px}.item>button:not(.pick){margin:2px}
 #orderForm,#orders{width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px}
 .card{background:#152641;border:1px solid #2c446a;border-radius:14px;padding:12px;white-space:pre-wrap}
 #done{text-align:center;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
@@ -103,7 +113,7 @@ h3.group{color:#f2cf84;margin-top:8px}
 @media (prefers-reduced-motion:reduce){.sale .face{box-shadow:0 0 20px 6px #ff2e3f}}
 .card.order{white-space:normal;padding:14px}
 .order .row{gap:14px;border-bottom:1px solid #2c446a;padding-bottom:10px;margin-bottom:10px}
-.order strong{flex:1;font-size:20px;color:#f2cf84}
+.order strong{white-space:pre-line;flex:1;font-size:20px;color:#f2cf84}
 .cover-mini{width:70px;height:105px;flex:none;border-radius:6px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.4;overflow:hidden;background-color:#1c3052}
 .order dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 10px;margin-bottom:10px}
 .order dt{color:#a9bbd6}.order dd{font-weight:700;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -114,6 +124,7 @@ h3.group{color:#f2cf84;margin-top:8px}
 <header><h1>المكتبة العائمة</h1><button id="adminBtn" hidden>غرفة الإدارة</button></header>
 <div class="tools"><p>اضغط على الكتاب لقراءته، أو اطلب مباشرة</p><input id="q" type="search" placeholder="ابحث عن كتاب بالاسم" aria-label="بحث"><select id="catFilter" aria-label="التصنيف"></select></div>
 <main id="shelf"></main>
+<button id="cartBtn" hidden></button>
 <p id="note" style="text-align:center">جارٍ فتح المكتبة…</p>
 <div class="overlay" id="reader" hidden>
   <div class="wrap"><div id="vol"><div class="back"></div><div class="edge"></div><div id="page"></div><div class="face"></div></div></div>
@@ -160,14 +171,24 @@ h3.group{color:#f2cf84;margin-top:8px}
     <div class="row"><button id="save">حفظ الكتاب</button><button type="reset" class="ghost">تفريغ الحقول</button></div>
   </form>
 </div>
+<div class="overlay" id="look" hidden>
+  <button id="lookBook"><span id="lookVol"><span class="side" id="lookFront"></span><span class="side" id="lookBack"></span></span></button>
+  <p>المس الكتاب لتقلبه</p>
+  <div class="row"><button id="lookBuy">اطلب الآن</button><button class="ghost" id="lookAdd">أضف للسلة</button></div>
+  <button id="lookClose">إغلاق</button>
+</div>
 <div class="overlay" id="order" hidden>
   <form id="orderForm">
     <h2 id="orderTitle"></h2>
+    <div id="lines" class="panel"></div>
+    <p id="sum"></p>
     <label>الاسم واللقب<input name="name" required maxlength="60" autocomplete="name"></label>
     <label>رقم الهاتف<input name="phone" type="tel" required maxlength="20" autocomplete="tel"></label>
+    <p>طريقة التوصيل</p>
+    <label class="row"><input type="radio" name="delivery" value="للمنزل" required style="width:auto">توصيل للمنزل</label>
+    <label class="row"><input type="radio" name="delivery" value="للمكتب" style="width:auto">توصيل للمكتب</label>
     <label>الولاية<input name="wilaya" required maxlength="40"></label>
     <label>البلدية (أو مكان التوصيل)<input name="town" required maxlength="120"></label>
-    <label>العدد<input name="qty" type="number" min="1" max="20" value="1" required></label>
     <label>ملاحظات إضافية<input name="note" maxlength="200"></label>
     <p id="orderStatus" role="status">تُرسل بياناتك إلى إدارة المكتبة لتنفيذ الطلب.</p>
     <div class="row"><button id="send">إتمام الطلب</button><button type="button" class="ghost" id="cancel">إلغاء</button></div>
@@ -265,17 +286,22 @@ function paint(face,b,key='cover'){
 }
 function render(){
   $('shelf').replaceChildren(...books.map(b=>{
-    const item=el('div','item'),pick=el('button','pick'),buy=el('button','','اطلب الآن'),book=el('span','book'),face=el('span','face'),back=el('span','back'),read=el('button','ghost','اقرأ');
-    paint(face,b);paint(back,b,'back');pick.setAttribute('aria-label','اقلب كتاب '+b.title);pick.setAttribute('aria-pressed','false');
+    const item=el('div','item'),pick=el('button','pick'),buy=el('button','','اطلب الآن'),book=el('span','book'),face=el('span','face'),back=el('span','back'),read=el('button','ghost','اقرأ'),add=el('button','ghost','أضف للسلة');
+    add.onclick=()=>addToCart(b,add);
+    paint(face,b);paint(back,b,'back');pick.setAttribute('aria-label','عرض كتاب '+b.title);
     book.append(back,el('span','edge'),face);pick.append(book,el('span','',b.title));buy.onclick=()=>{cur=b;order()};
     item.dataset.name=b.title;item.dataset.cat=b.cat||'';
-    item.append(pick,priceTag(b),...(b.direct?[]:[read]),buy);if(b.was&&b.price)item.classList.add('sale');
-    pick.onclick=()=>pick.setAttribute('aria-pressed',book.classList.toggle('flipped'));
+    item.append(pick,priceTag(b),...(b.direct?[]:[read]),buy,add);if(b.was&&b.price)item.classList.add('sale');
+    pick.onclick=()=>{
+      cur=b;paint($('lookFront'),b);paint($('lookBack'),b,'back');
+      $('lookBook').setAttribute('aria-pressed','false');$('lookBook').setAttribute('aria-label','اقلب كتاب '+b.title);$('look').hidden=false;
+    };
     read.onclick=()=>{cur=b;paint($('vol').querySelector('.face'),b);page(0);$('reader').hidden=false;};
     return item;
   }));
-  $('note').textContent=books.length?'المس كتابًا لترى ظهره':'لا توجد كتب بعد';
-  queueMicrotask(filter);renderOrders();
+  $('note').textContent=books.length?'المس كتابًا لتراه عن قرب':'لا توجد كتب بعد';
+  for(let i=cart.length;i--;)if(!bookOf(cart[i].id))cart.splice(i,1);
+  saveCart();queueMicrotask(filter);renderOrders();
   $('list').replaceChildren(...books.map(b=>{
     const row=el('div','row'),edit=el('button','ghost','تعديل'),del=el('button','danger','حذف'),thumb=el('div','thumb'),mode=el('button','ghost',b.direct?'طلب مباشر':'قراءة وطلب');paint(thumb,b);thumb.textContent='';
     mode.title='اضغط لتغيير طريقة العرض';
@@ -325,16 +351,57 @@ function fit(){
   while(size>16&&p.scrollHeight>p.clientHeight)p.style.fontSize=--size+'px';
 }
 addEventListener('resize',()=>{if(n&&!$('reader').hidden)fit()});
-function order(){
-  $('orderTitle').textContent='طلب: '+cur.title+(cur.price?'، السعر: '+cur.price:'');$('orderForm').reset();$('orderForm').hidden=false;$('done').hidden=true;
-  $('orderStatus').textContent='تُرسل بياناتك إلى إدارة المكتبة لتنفيذ الطلب.';$('order').hidden=false;
+let cart=[],lines=[];
+try{cart=JSON.parse(localStorage.getItem('cart'))||[]}catch{}
+const bookOf=id=>books.find(b=>b.id===id);
+function saveCart(){
+  try{localStorage.setItem('cart',JSON.stringify(cart))}catch{}
+  const c=cart.reduce((t,x)=>t+x.qty,0);
+  $('cartBtn').hidden=!c;$('cartBtn').textContent='🛒 السلة ('+c+')';
 }
+function addToCart(b,btn){
+  const x=cart.find(x=>x.id===b.id);
+  if(x)x.qty=Math.min(20,x.qty+1);else cart.push({id:b.id,qty:1});
+  saveCart();btn.textContent='أُضيف ✓';setTimeout(()=>btn.textContent='أضف للسلة',1000);
+}
+const num=p=>parseFloat(String(p||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s,.](?=\d{3}(\D|$))/g,'').match(/\d+(\.\d+)?/)?.[0]);
+function total(){
+  const sum=lines.reduce((t,x)=>t+num(bookOf(x.id).price)*x.qty,0);
+  return lines.length&&!isNaN(sum)?sum+' '+bookOf(lines[0].id).price.replace(/[\d٠-٩\s.,]+/,'').trim():'';
+}
+function renderLines(){
+  $('lines').replaceChildren(...lines.map(x=>{
+    const b=bookOf(x.id),row=el('div','row card'),minus=el('button','ghost','−'),plus=el('button','ghost','+'),del=el('button','danger','×');
+    minus.type=plus.type=del.type='button';del.setAttribute('aria-label','حذف '+b.title);
+    minus.onclick=()=>{x.qty=Math.max(1,x.qty-1);changed()};
+    plus.onclick=()=>{x.qty=Math.min(20,x.qty+1);changed()};
+    del.onclick=()=>{lines.splice(lines.indexOf(x),1);changed()};
+    row.append(el('span','',b.title+(b.price?' ('+b.price+')':'')),minus,el('b','',x.qty),plus,del);
+    return row;
+  }));
+  const t=total();
+  $('sum').textContent=!lines.length?'السلة فارغة':t?'المجموع: '+t+' (دون سعر التوصيل)':'';
+  $('send').disabled=!lines.length;
+}
+function changed(){renderLines();if(lines===cart)saveCart()}
+function openOrder(list){
+  lines=list;$('orderTitle').textContent=list===cart?'سلة الطلبات':'طلبك';
+  $('orderForm').reset();$('orderForm').hidden=false;$('done').hidden=true;
+  $('orderStatus').textContent='تُرسل بياناتك إلى إدارة المكتبة لتنفيذ الطلب.';renderLines();$('order').hidden=false;
+}
+function order(){openOrder([{id:cur.id,qty:1}])}
+$('cartBtn').onclick=()=>openOrder(cart);
+$('lookAdd').onclick=e=>addToCart(cur,e.currentTarget);
 $('cancel').onclick=()=>$('order').hidden=true;
 $('ok').onclick=()=>{$('order').hidden=true;$('reader').hidden=true};
 $('orderForm').onsubmit=async e=>{
-  e.preventDefault();const v=e.target.elements;$('send').disabled=true;$('orderStatus').textContent='جارٍ الإرسال…';
+  e.preventDefault();const v=e.target.elements,sent=lines;
+  if(!sent.length)return;
+  const items=sent.map(x=>{const b=bookOf(x.id);return{id:b.id,title:b.title,price:b.price||'',qty:x.qty}}),one=items.length===1;
+  $('send').disabled=true;$('orderStatus').textContent='جارٍ الإرسال…';
   try{
-    await sb('orders',{method:'POST',body:JSON.stringify({data:{bookId:cur.id,book:cur.title,price:cur.price||'',name:v.name.value,phone:v.phone.value,wilaya:v.wilaya.value,town:v.town.value,qty:+v.qty.value,note:v.note.value}})});
+    await sb('orders',{method:'POST',body:JSON.stringify({data:{bookId:items[0].id,book:one?items[0].title:items.map(i=>i.title+' × '+i.qty).join('\n'),price:one?items[0].price:'',total:total(),qty:items.reduce((t,i)=>t+i.qty,0),lines:items,delivery:v.delivery.value,name:v.name.value,phone:v.phone.value,wilaya:v.wilaya.value,town:v.town.value,note:v.note.value}})});
+    if(sent===cart){cart.length=0;saveCart()}
     $('orderForm').hidden=true;$('done').hidden=false;burst($('done').firstElementChild);
   }catch{$('orderStatus').textContent='تعذّر إرسال الطلب. تأكد من اتصالك وحاول مرة أخرى.'}
   $('send').disabled=false;
@@ -367,11 +434,11 @@ function renderOrders(){
       const bk=books.find(b=>b.id===o.bookId)||books.find(b=>b.title===o.book);
       if(bk)paint(cover,bk);else cover.textContent=o.book;
       head.append(cover,el('strong','name',o.book));
-      for(const [label,value] of [['الاسم واللقب',o.name],['رقم الهاتف',o.phone],['الولاية',o.wilaya],['البلدية / التوصيل',o.town||o.address],['العدد',o.qty],['سعر النسخة',o.price],['ملاحظات',o.note],['تاريخ الطلب',new Date(o.at).toLocaleString('ar-DZ')]])
+      for(const [label,value] of [['الاسم واللقب',o.name],['رقم الهاتف',o.phone],['الولاية',o.wilaya],['البلدية / التوصيل',o.town||o.address],['العدد',o.qty],['التوصيل',o.delivery],['المجموع',o.total],['سعر النسخة',o.price],['ملاحظات',o.note],['تاريخ الطلب',new Date(o.at).toLocaleString('ar-DZ')]])
         if(value)table.append(el('dt','',label+':'),el('dd','',String(value)));
       c.append(head,table);
       del.onclick=async()=>{
-        if(del.textContent==='حذف'){del.textContent='تأكيد الحذف';return}
+        if(del.textContent==='حذف الطلب'){del.textContent='تأكيد الحذف';return}
         try{await db.doc('orders/'+o.doc).delete()}catch(e){$('ordStatus').textContent=e.message}
       };
       c.append(del);nodes.push(c);
@@ -408,6 +475,10 @@ function burst(node){
     s.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(0)`,opacity:0}],{duration:700+Math.random()*500,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>s.remove();
   }
 }
+$('lookBook').onclick=e=>{const x=e.currentTarget;x.setAttribute('aria-pressed',x.getAttribute('aria-pressed')!=='true')};
+$('lookClose').onclick=()=>$('look').hidden=true;
+$('lookBuy').onclick=()=>{$('look').hidden=true;order()};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('look').hidden=true});
 $('adminBtn').onclick=()=>$('admin').hidden=false;$('leave').onclick=()=>$('admin').hidden=true;
 const pics=new Map();let count=0;
 function hide(x){if(!x.startsWith('data:image/'))return x;const key='[صورة '+(++count)+']';pics.set(key,x);return key}
