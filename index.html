@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مكتبة الكتب العائمة</title>
+<meta name="claude:search" content="مكتبة عربية بكتب ثلاثية الأبعاد عائمة. المس كتابًا لتقرأ صفحاته الأولى، ولمحرري الموقع غرفة إدارة لإضافة الكتب وأغلفتها. A floating 3D bookshop with an admin room.">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#10203a radial-gradient(circle at 50% 0,#2a4d75,#10203a 60%) no-repeat;color:#e8eef7;font-family:Amiri,"Traditional Arabic",serif;min-height:100vh;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:900px;margin:auto}
+button,input,textarea{font:inherit}
+button{border:0;border-radius:30px;padding:4px 20px;background:#e3b65c;color:#1d1406;cursor:pointer}
+button:disabled{opacity:.4}
+body{background-size:cover;background-position:center}
+#shelf{padding:0 8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:44px 24px;max-width:900px;margin:32px auto}
+.item{background:none;color:inherit;padding:0;border-radius:6px;perspective:900px;animation:float 5s ease-in-out infinite}
+.item{position:relative;align-self:start;left:var(--x,0);margin-top:var(--t,0);rotate:var(--r,0deg)}
+.item:nth-child(7n+1){--x:-4px;--t:6px;--r:-6deg;--y:30deg}
+.item:nth-child(7n+2){--x:7px;--t:48px;--r:4deg;--y:16deg;animation-delay:-1.3s}
+.item:nth-child(7n+3){--x:5px;--t:0px;--r:2.5deg;--y:36deg;animation-delay:-2.9s}
+.item:nth-child(7n+4){--x:-7px;--t:30px;--r:-3.5deg;--y:21deg;animation-delay:-.6s}
+.item:nth-child(7n+5){--x:3px;--t:14px;--r:7deg;--y:27deg;animation-delay:-3.7s}
+.item:nth-child(7n+6){--x:-6px;--t:54px;--r:-2deg;--y:12deg;animation-delay:-2.1s}
+.item:nth-child(7n){--x:6px;--t:22px;--r:-7deg;--y:33deg;animation-delay:-4.3s}
+@keyframes float{50%{translate:0 -12px}}
+.book{display:block;position:relative;aspect-ratio:2/3;transform-style:preserve-3d;transform:rotateY(var(--y,26deg)) rotateX(6deg);transition:transform .4s}
+.item:hover .book{transform:rotateY(8deg)}
+.face,.edge,.back{position:absolute;inset:0;border-radius:8px 3px 3px 8px}
+.face{display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:24px;line-height:1.5;color:#fbe3ae;background-size:cover;background-position:center;transform:translateZ(12px);box-shadow:inset -10px 0 0 #0003;text-shadow:0 2px 6px #000}
+.back{background:#0009;transform:translateZ(-12px);box-shadow:0 20px 30px #0008}
+.edge{right:auto;width:24px;border-radius:0;transform-origin:left;transform:translateZ(12px) rotateY(90deg);background:repeating-linear-gradient(90deg,#fbf6e9 0 2px,#c4b898 2px 3px)}
+.overlay{position:fixed;inset:0;background:#081326f2;z-index:5;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 30px;display:flex;flex-direction:column;align-items:center;gap:16px}
+[hidden]{display:none!important}
+#reader .wrap{width:min(92vw,520px,calc((100dvh - 150px)*.64));aspect-ratio:.64;perspective:1800px;margin-top:auto;flex:none}
+#vol{width:100%;height:100%;position:relative;transform-style:preserve-3d;transform:rotateY(3deg)}
+#vol .edge{width:30px}
+#vol .face{font-size:38px;transition:transform .8s,opacity .3s .5s;transform-origin:right;backface-visibility:hidden}
+#vol.open .face{transform:translateZ(12px) rotateY(140deg);opacity:0;pointer-events:none}
+#page{position:absolute;inset:0;background:#fbf6e9;color:#27221b;border-radius:4px;padding:22px 18px;overflow:auto;text-align:center;line-height:1.9;display:flex;flex-direction:column;justify-content:safe center;white-space:pre-wrap}
+.nav{display:flex;gap:10px;margin-bottom:auto}
+form,#list{width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px}
+input,textarea{width:100%;background:#1c3052;color:inherit;border:1px solid #47628a;border-radius:10px;padding:6px 10px}
+.row{display:flex;gap:8px;align-items:center}.row span{flex:1}
+.overlay{animation:in .25s}@keyframes in{from{opacity:0}}
+#admin{background:#0c182d;padding-top:0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;width:100%;max-width:520px;background:#0c182d;padding:14px 0 0}
+.bar .row h2{flex:1}
+.tabs{display:flex;border-bottom:1px solid #31486c;margin-top:8px}
+.tabs button{flex:1;background:none;color:#a9bbd6;border-radius:0;border-bottom:3px solid transparent;padding:8px 4px}
+.tabs button[aria-selected=true]{color:#f2cf84;border-color:#e3b65c}
+#list,#admin form{max-width:520px}
+#admin form{background:#152641;border:1px solid #2c446a;border-radius:16px;padding:18px;gap:14px}
+#list .row{background:#152641;border:1px solid #2c446a;border-radius:14px;padding:10px 12px}
+.thumb{width:36px;height:52px;border-radius:4px;background-size:cover;background-position:center}
+#list .row span.name{flex:1}
+button.ghost{background:none;color:inherit;border:1px solid #47628a}
+button.danger{background:none;color:#ff9d9d;border:1px solid #8c4450}
+#loader{position:fixed;inset:0;z-index:9;background:#10203a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .5s,visibility .5s}
+#loader.done{opacity:0;visibility:hidden}
+.mini{width:110px;height:74px;position:relative;background:#7b1f35;border-radius:6px;perspective:500px;animation:float 3s ease-in-out infinite}
+.mini i{position:absolute;top:5px;bottom:5px;left:6px;width:49px;background:#fbf6e9;border-radius:2px;transform-origin:right;animation:flip 1.5s ease-in-out infinite;box-shadow:0 0 6px #0003}
+.mini i:nth-child(2){animation-delay:.25s}.mini i:nth-child(3){animation-delay:.5s}
+@keyframes flip{to{transform:rotateY(180deg)}}
+#loader{background:radial-gradient(circle at 50% 42%,#2f5380,#0b1428 65%)}
+.mini{width:140px;height:92px;box-shadow:0 0 50px #e3b65c66}
+.mini i{width:64px}
+#loader p{font-size:22px;color:#f2cf84}
+.load{width:150px;height:3px;background:#ffffff22;border-radius:3px;overflow:hidden}
+.load::after{content:"";display:block;width:40%;height:100%;background:#e3b65c;animation:load 1.2s ease-in-out infinite alternate}
+@keyframes load{from{transform:translateX(0)}to{transform:translateX(-150%)}}
+.star{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe9b0;animation:twinkle 2s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.1;transform:scale(.4)}}
+.spark{position:fixed;z-index:10;width:7px;height:7px;border-radius:50%;background:#ffd87a;box-shadow:0 0 10px #ffd87a;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#order{z-index:6;justify-content:center}
+#orderForm,#orders{width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px}
+.card{background:#152641;border:1px solid #2c446a;border-radius:14px;padding:12px;white-space:pre-wrap}
+#done{text-align:center;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+#done svg{width:130px;fill:none;stroke:#f2cf84;stroke-width:3;stroke-linecap:round}
+#done circle,#done path{stroke-dasharray:160;stroke-dashoffset:160;animation:draw .9s .2s forwards}
+#done path{animation-delay:.9s}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#done circle,#done path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div id="loader" role="status"><div class="mini"><i></i><i></i><i></i></div><p>نفتح لك المكتبة…</p><div class="load"></div></div>
+<header><h1>المكتبة العائمة</h1><button id="adminBtn" hidden>غرفة الإدارة</button></header>
+<main id="shelf"></main>
+<p id="note" style="text-align:center">جارٍ فتح المكتبة…</p>
+<div class="overlay" id="reader" hidden>
+  <div class="wrap"><div id="vol"><div class="back"></div><div class="edge"></div><div id="page"></div><div class="face"></div></div></div>
+  <div class="nav"><button id="prev">السابق</button><button id="next">التالي</button><button id="close">إغلاق</button></div>
+</div>
+<div class="overlay" id="admin" hidden>
+  <div class="bar">
+    <div class="row"><h2>غرفة الإدارة</h2><button class="ghost" id="leave">خروج</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-tab="list">الكتب</button><button role="tab" data-tab="form">إضافة كتاب</button><button role="tab" data-tab="bgForm">المظهر</button><button role="tab" data-tab="orders">الطلبات</button></div>
+  </div>
+  <form id="bgForm">
+    <h3>خلفية الموقع</h3>
+    <label>اللون<input name="color" type="color" value="#10203a" style="height:40px"></label>
+    <label>صورة (اختياري)<input name="image" type="file" accept="image/*"></label>
+    <label class="row"><input name="noimg" type="checkbox" style="width:auto">إزالة صورة الخلفية</label>
+    <p id="bgStatus" role="status"></p>
+    <button id="bgSave">حفظ الخلفية</button>
+  </form>
+  <div id="list"></div>
+  <div id="orders"></div>
+  <form id="form">
+    <h3 id="formTitle">كتاب جديد</h3>
+    <label>العنوان<input name="title" required maxlength="80"></label>
+    <label>لون الغلاف <input name="color" type="color" value="#7b1f35" style="height:40px"></label>
+    <label>صورة الغلاف<input name="image" type="file" accept="image/*"></label>
+    <label class="row"><input name="noimg" type="checkbox" style="width:auto">إزالة الصورة الحالية</label>
+    <label>صفحات الكتاب (افصل بين كل صفحتين بسطر فيه ---)<textarea name="pages" rows="10" maxlength="60000"></textarea></label>
+    <label>عدد الصفحات المتاحة قبل الشراء<input name="free" type="number" min="0" max="100" value="2" required></label>
+    <label>رسالة نهاية العيّنة<textarea name="p3" rows="2" maxlength="500">اشترِ الكتاب لتعرف التكملة</textarea></label>
+    <label>رابط الشراء<input name="url" type="url" placeholder="https://"></label>
+    <p id="status" role="status"></p>
+    <div class="row"><button id="save">حفظ الكتاب</button><button type="reset" class="ghost">تفريغ الحقول</button></div>
+  </form>
+</div>
+<div class="overlay" id="order" hidden>
+  <form id="orderForm">
+    <h2 id="orderTitle"></h2>
+    <label>الاسم<input name="name" required maxlength="60" autocomplete="name"></label>
+    <label>رقم الهاتف<input name="phone" type="tel" required maxlength="20" autocomplete="tel"></label>
+    <label>العنوان<textarea name="address" required rows="2" maxlength="200"></textarea></label>
+    <label>الكمية<input name="qty" type="number" min="1" max="20" value="1" required></label>
+    <label>ملاحظات<input name="note" maxlength="200"></label>
+    <p id="orderStatus" role="status">تُرسل بياناتك إلى إدارة المكتبة لتنفيذ الطلب.</p>
+    <div class="row"><button id="send">إتمام الطلب</button><button type="button" class="ghost" id="cancel">إلغاء</button></div>
+  </form>
+  <div id="done" hidden><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg><h2>تم استلام طلبك</h2><p>سنتواصل معك قريبًا</p><button id="ok">العودة للمكتبة</button></div>
+</div>
+<script>
+const BASE='https://tovlxqgeldwkvewtrbmn.supabase.co',APIKEY='sb_publishable_f80FwRxyuw-Q-3DkllQ_kA_FBx1ITH_';
+let token=null;try{token=sessionStorage.getItem('token')}catch{}
+async function sb(path,o={},root='/rest/v1/'){
+  const h={apikey:APIKEY,'Content-Type':'application/json',...o.headers};
+  if(token)h.Authorization='Bearer '+token;
+  const res=await fetch(BASE+root+path,{...o,headers:h});
+  if(res.status===401&&token){sessionStorage.removeItem('token');location.reload()}
+  const text=await res.text();
+  if(!res.ok)throw new Error('رفض الخادم الطلب ('+res.status+')');
+  return text?JSON.parse(text):null;
+}
+const data={};let subs=[],loading;
+const load=()=>loading||=sb('kv?select=path,data').then(rows=>rows.forEach(x=>data[x.path]=x.data));
+const snap=p=>({id:p.split('/')[1],exists:p in data,data:()=>data[p]});
+const watch=(get,cb,fail)=>{const f=()=>cb(get());load().then(()=>{subs.push(f);f()}).catch(e=>fail?.(e))};
+const notify=()=>subs.forEach(f=>f());
+async function orders(cb,fail){
+  try{
+    const rows=await sb('orders?select=*&order=created_at.desc');
+    cb({docs:rows.map(x=>({id:x.id,data:()=>({items:[{...x.data,id:x.id,at:Date.parse(x.created_at)}]})}))});
+  }catch(e){fail?.(e)}
+}
+let reloadOrders=()=>{};
+const sdb={
+  doc:p=>({
+    get:async()=>{await load();return snap(p)},
+    set:async v=>{await sb('kv',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({path:p,data:v})});data[p]=v;notify()},
+    delete:async()=>{
+      const [c,id]=p.split('/');
+      if(c==='orders'){await sb('orders?id=eq.'+id,{method:'DELETE'});reloadOrders();return}
+      await sb('kv?path=eq.'+encodeURIComponent(p),{method:'DELETE'});delete data[p];notify();
+    },
+    onSnapshot:(cb,fail)=>watch(()=>snap(p),cb,fail)
+  }),
+  collection:c=>({onSnapshot:(cb,fail)=>{
+    if(c==='orders'){reloadOrders=()=>orders(cb,fail);reloadOrders();setInterval(reloadOrders,30000);return}
+    watch(()=>({docs:Object.keys(data).filter(p=>p.startsWith(c+'/')).map(snap)}),cb,fail);
+  }})
+};
+const sassets={upload:async file=>{
+  const img=await createImageBitmap(file),k=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const id='img'+Date.now();await sdb.doc('img/'+id).set(c.toDataURL('image/jpeg',.75));return {id};
+}};
+const assetUrl=id=>data['img/'+id]||'';
+window.claude={use:async n=>n==='db'?sdb:n==='assets'?sassets:{canEdit:async()=>!!token}};
+</script>
+<div class="overlay" id="login" hidden style="z-index:7;justify-content:center">
+  <form id="loginForm" style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px">
+    <h2>دخول المدير</h2>
+    <label>البريد<input name="email" type="email" required></label>
+    <label>كلمة المرور<input name="password" type="password" required></label>
+    <p id="loginStatus" role="status"></p>
+    <button>دخول</button><button type="button" id="loginCancel">إلغاء</button>
+  </form>
+</div>
+<script>
+const $=id=>document.getElementById(id), f=$('form'), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let db,assets,books=[],cur,n=0,editing=null;
+function paint(face,b){
+  const img=/^[\w-]+$/.test(b.cover||'')?b.cover:'';
+  face.style.backgroundColor=b.color||'#7b1f35';
+  face.style.backgroundImage=img?`url("${assetUrl(img)}")`:'';
+  face.textContent=img?'':b.title;
+}
+function render(){
+  $('shelf').replaceChildren(...books.map(b=>{
+    const item=el('button','item'),book=el('span','book'),face=el('span','face');
+    paint(face,b);item.setAttribute('aria-label',b.title);
+    book.append(el('span','back'),el('span','edge'),face);item.append(book,el('span','',b.title));
+    item.onclick=()=>{cur=b;paint($('vol').querySelector('.face'),b);page(0);$('reader').hidden=false;};
+    return item;
+  }));
+  $('note').textContent=books.length?'المس كتابًا لتفتحه':'لا توجد كتب بعد';
+  $('list').replaceChildren(...books.map(b=>{
+    const row=el('div','row'),edit=el('button','ghost','تعديل'),del=el('button','danger','حذف'),thumb=el('div','thumb');paint(thumb,b);thumb.textContent='';
+    edit.onclick=async()=>{tab('form');f.reset();editing=b;$('formTitle').textContent='تعديل: '+b.title;
+      for(const k of ['title','color','p3','url'])if(b[k])f.elements[k].value=b[k];
+      f.elements.free.value=b.free??pagesOf(b).length;$('save').disabled=true;
+      try{const d=await db.doc('full/'+b.id).get();if(editing!==b)return;f.elements.pages.value=(d.exists?d.data().pages:pagesOf(b)).join('\n---\n');$('save').disabled=false}
+      catch{$('status').textContent='تعذّر تحميل الصفحات، أعد المحاولة'}};
+    del.onclick=async()=>{
+      if(del.textContent==='حذف'){del.textContent='تأكيد الحذف';return}
+      try{await db.doc('books/'+b.id).delete();await db.doc('full/'+b.id).delete();if(editing?.id===b.id)f.reset()}catch{$('status').textContent='تعذّر الحذف'}
+    };
+    row.append(thumb,el('span','name',b.title),edit,del);return row;
+  }));
+}
+const pagesOf=b=>Array.isArray(b.pages)?b.pages:[b.p1,b.p2].filter(Boolean);
+function page(v){
+  const list=pagesOf(cur),end=list.length+1;
+  n=Math.max(0,Math.min(end,v));
+  $('vol').classList.toggle('open',n>0);$('prev').disabled=!n;$('next').disabled=n===end;
+  if(!n)return;
+  const p=$('page');p.textContent=n<end?list[n-1]:(cur.p3||'اشترِ الكتاب لتعرف التكملة');p.scrollTop=0;requestAnimationFrame(fit);
+  if(n===end){
+    const o=el('button','','اطلب الكتاب');o.style.cssText='display:block;margin:24px auto;background:#7b1f35;color:#fff';o.onclick=order;p.append(o);
+    if(/^https:\/\//.test(cur.url||'')){const a=el('a','','الشراء من المتجر');a.href=cur.url;a.target='_blank';a.rel='noopener';a.style.color='#7b1f35';p.append(a)}
+  }
+}
+function fit(){
+  const p=$('page');let size=20;p.style.fontSize=size+'px';
+  while(size>16&&p.scrollHeight>p.clientHeight)p.style.fontSize=--size+'px';
+}
+addEventListener('resize',()=>{if(n&&!$('reader').hidden)fit()});
+function order(){
+  $('orderTitle').textContent='طلب: '+cur.title;$('orderForm').reset();$('orderForm').hidden=false;$('done').hidden=true;
+  $('orderStatus').textContent='تُرسل بياناتك إلى إدارة المكتبة لتنفيذ الطلب.';$('order').hidden=false;
+}
+$('cancel').onclick=()=>$('order').hidden=true;
+$('ok').onclick=()=>{$('order').hidden=true;$('reader').hidden=true};
+$('orderForm').onsubmit=async e=>{
+  e.preventDefault();const v=e.target.elements;$('send').disabled=true;$('orderStatus').textContent='جارٍ الإرسال…';
+  try{
+    await sb('orders',{method:'POST',body:JSON.stringify({data:{book:cur.title,name:v.name.value,phone:v.phone.value,address:v.address.value,qty:+v.qty.value,note:v.note.value}})});
+    $('orderForm').hidden=true;$('done').hidden=false;burst($('done').firstElementChild);
+  }catch{$('orderStatus').textContent='تعذّر إرسال الطلب. تأكد من اتصالك وحاول مرة أخرى.'}
+  $('send').disabled=false;
+};
+function showOrders(docs){
+  const all=docs.flatMap(d=>(d.data().items||[]).map(o=>({...o,doc:d.id}))).sort((a,b)=>b.at-a.at);
+  $('orders').replaceChildren(...all.map(o=>{
+    const c=el('div','card',`${o.book} × ${o.qty}\n${o.name}، ${o.phone}\n${o.address}${o.note?'\n'+o.note:''}\n`),del=el('button','danger','حذف');
+    del.onclick=async()=>{
+      if(del.textContent==='حذف'){del.textContent='تأكيد الحذف';return}
+      await db.doc('orders/'+o.doc).delete();
+    };
+    c.append(del);return c;
+  }));
+  if(!all.length)$('orders').textContent='لا توجد طلبات بعد';
+}
+$('vol').onclick=e=>{if(e.target.tagName!=='A')page(n+1)};
+$('next').onclick=()=>page(n+1);$('prev').onclick=()=>page(n-1);
+$('close').onclick=()=>$('reader').hidden=true;
+function tab(id){
+  for(const b of document.querySelectorAll('[data-tab]')){const on=b.dataset.tab===id;b.setAttribute('aria-selected',on);$(b.dataset.tab).hidden=!on}
+}
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>tab(b.dataset.tab);
+tab('list');
+const born=Date.now(),ready=()=>setTimeout(()=>$('loader').classList.add('done'),Math.max(0,1800-(Date.now()-born)));setTimeout(ready,10000);
+for(let i=0;i<24;i++){const s=el('span','star');s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:-${Math.random()*2}s`;$('loader').append(s)}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function burst(node){
+  if(calm)return;
+  const r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  for(let i=0;i<28;i++){
+    const s=el('span','spark'),a=i/28*Math.PI*2,d=90+Math.random()*110;
+    s.style.left=x+'px';s.style.top=y+'px';document.body.append(s);
+    s.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(0)`,opacity:0}],{duration:700+Math.random()*500,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>s.remove();
+  }
+}
+$('adminBtn').onclick=()=>$('admin').hidden=false;$('leave').onclick=()=>$('admin').hidden=true;
+f.onreset=()=>{editing=null;$('save').disabled=false;$('formTitle').textContent='كتاب جديد';$('status').textContent=''};
+f.onsubmit=async e=>{
+  e.preventDefault();$('save').disabled=true;$('status').textContent='جارٍ الحفظ…';
+  const v=f.elements,old=editing;
+  const all=v.pages.value.split(/^\s*---\s*$/m).map(x=>x.trim()).filter(Boolean),id=old?old.id:'b'+Date.now();
+  const data={pages:all.slice(0,+v.free.value),title:v.title.value,color:v.color.value,free:+v.free.value,p3:v.p3.value,url:v.url.value,cover:v.noimg.checked?'':old?.cover||'',at:old?.at||Date.now()};
+  try{
+    const file=v.image.files[0];
+    if(file)data.cover=(await assets.upload(file)).id;
+    await db.doc('full/'+id).set({pages:all});
+    await db.doc('books/'+id).set(data);
+    f.reset();$('status').textContent='تم الحفظ';
+  }catch(err){$('status').textContent='تعذّر الحفظ: '+(err.message||'حاول مرة أخرى')}
+  $('save').disabled=false;
+};
+const g=$('bgForm');let site={};
+function background(){
+  const img=/^[\w-]+$/.test(site.image||'')?site.image:'';
+  document.body.style.background=site.color?(img?`linear-gradient(#0006,#0006),url("${assetUrl(img)}") center/cover fixed,${site.color}`:site.color):'';
+  if(site.color)g.elements.color.value=site.color;
+}
+g.onsubmit=async e=>{
+  e.preventDefault();$('bgSave').disabled=true;$('bgStatus').textContent='جارٍ الحفظ…';
+  try{
+    const data={color:g.elements.color.value,image:g.elements.noimg.checked?'':site.image||''},file=g.elements.image.files[0];
+    if(file)data.image=(await assets.upload(file)).id;
+    await db.doc('settings/site').set(data);g.reset();site=data;background();$('bgStatus').textContent='تم الحفظ';
+  }catch(err){$('bgStatus').textContent='تعذّر الحفظ: '+(err.message||'حاول مرة أخرى')}
+  $('bgSave').disabled=false;
+};
+(async()=>{
+  db=await window.claude?.use('db');if(!db)ready();
+  if(!db){$('note').textContent='افتح المكتبة وأنت مسجّل الدخول لعرض الكتب';return}
+  db.collection('books').onSnapshot(s=>{books=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.at-b.at);render();ready()},()=>(ready(),$('note').textContent='تعذّر تحميل الكتب، أعد فتح الصفحة'));
+  db.doc('settings/site').onSnapshot(d=>{site=d.exists?d.data():{};background()},()=>{});
+  const user=await claude.use('user');
+  if(await user?.canEdit()){assets=await claude.use('assets');$('adminBtn').hidden=false;db.collection('orders').onSnapshot(q=>showOrders(q.docs),()=>$('orders').textContent='تعذّر تحميل الطلبات');if(!assets)f.elements.image.disabled=g.elements.image.disabled=true}
+})();
+if(!token){$('adminBtn').hidden=false;$('adminBtn').onclick=()=>$('login').hidden=false}
+$('loginCancel').onclick=()=>$('login').hidden=true;
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();const v=e.target.elements;$('loginStatus').textContent='جارٍ الدخول…';
+  try{
+    const res=await sb('token?grant_type=password',{method:'POST',body:JSON.stringify({email:v.email.value,password:v.password.value})},'/auth/v1/');
+    token=res.access_token;
+    if(!await sb('rpc/is_admin',{method:'POST',body:'{}'})){token=null;$('loginStatus').textContent='هذا الحساب ليس مديرًا';return}
+    sessionStorage.setItem('token',token);location.reload();
+  }catch{token=null;$('loginStatus').textContent='تعذّر الدخول، تأكد من البريد وكلمة المرور'}
+};
+</script>
+</body>
+</html>
