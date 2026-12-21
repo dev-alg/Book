@@ -235,10 +235,10 @@ async function readImage(file){
   const head=await file.slice(4,12).text();
   if(/^ftyp(hei|hev|mif|msf)/.test(head)||/\.hei[cf]$/i.test(file.name)){
     try{
-      if(!window.heic2any)await script('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');
-      const jpg=await window.heic2any({blob:file,toType:'image/jpeg',quality:.85});
-      return await loadImage(await dataUrl([].concat(jpg)[0]));
-    }catch{throw new Error('تعذّر تحويل صورة HEIC، التقط لقطة شاشة لها وارفع اللقطة')}
+      if(!window.HeicTo)await script('https://cdn.jsdelivr.net/npm/heic-to@1.5.2/dist/iife/heic-to.js');
+      const jpg=await window.HeicTo({blob:file,type:'image/jpeg',quality:.85});
+      return await loadImage(await dataUrl(jpg));
+    }catch(e){throw new Error('تعذّر تحويل صورة HEIC ('+String(e?.message||e?.code||e).slice(0,80)+')، التقط لقطة شاشة لها وارفع اللقطة')}
   }
   throw new Error('تعذّر فتح الصورة «'+file.name+'» ('+(file.type||'نوع غير معروف')+')، استخدم JPG أو PNG');
 }
