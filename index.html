@@ -39,7 +39,7 @@ body{background-size:cover;background-position:center}
 #vol .edge{width:30px}
 #vol .face{font-size:38px;transition:transform .8s,opacity .3s .5s;transform-origin:right;backface-visibility:hidden}
 #vol.open .face{transform:translateZ(12px) rotateY(140deg);opacity:0;pointer-events:none}
-#page{position:absolute;inset:0;background:#fbf6e9;color:#27221b;border-radius:4px;padding:22px 18px;overflow:auto;text-align:center;line-height:1.9;display:flex;flex-direction:column;justify-content:safe center;white-space:pre-wrap}
+#page,#turn{position:absolute;inset:0;background:#fbf6e9;color:#27221b;border-radius:4px;padding:22px 18px;overflow:auto;text-align:center;line-height:1.9;display:flex;flex-direction:column;justify-content:safe center;white-space:pre-wrap}
 .nav{display:flex;gap:10px;margin-bottom:auto}
 form,#list{width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px}
 input,textarea{width:100%;background:#1c3052;color:inherit;border:1px solid #47628a;border-radius:10px;padding:6px 10px}
@@ -85,6 +85,8 @@ button.danger{background:none;color:#ff9d9d;border:1px solid #8c4450}
 #done path{animation-delay:.9s}
 @keyframes draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){#done circle,#done path{stroke-dashoffset:0}}
+#page,#turn{transform-origin:right;backface-visibility:hidden}
+#turn{pointer-events:none;box-shadow:-12px 0 25px #0005}
 </style>
 </head>
 <body>
@@ -118,6 +120,7 @@ button.danger{background:none;color:#ff9d9d;border:1px solid #8c4450}
     <label>صورة الغلاف<input name="image" type="file" accept="image/*"></label>
     <label class="row"><input name="noimg" type="checkbox" style="width:auto">إزالة الصورة الحالية</label>
     <label>صفحات الكتاب (افصل بين كل صفحتين بسطر فيه ---)<textarea name="pages" rows="10" maxlength="60000"></textarea></label>
+    <label>إضافة صفحات على شكل صور<input name="shots" type="file" accept="image/*" multiple></label>
     <label>عدد الصفحات المتاحة قبل الشراء<input name="free" type="number" min="0" max="100" value="2" required></label>
     <label>رسالة نهاية العيّنة<textarea name="p3" rows="2" maxlength="500">اشترِ الكتاب لتعرف التكملة</textarea></label>
     <label>رابط الشراء<input name="url" type="url" placeholder="https://"></label>
@@ -179,10 +182,18 @@ const sdb={
   }})
 };
 const sassets={upload:async file=>{
-  const img=await createImageBitmap(file),k=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  const img=await readImage(file),k=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement('canvas');
   c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   const id='img'+Date.now();await sdb.doc('img/'+id).set(c.toDataURL('image/jpeg',.75));return {id};
 }};
+function readImage(file){
+  return new Promise((ok,no)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    const fail=()=>{URL.revokeObjectURL(url);no(new Error('صيغة الصورة غير مدعومة، استخدم JPG أو PNG'))};
+    img.onload=()=>{if(!img.width||!img.height)return fail();URL.revokeObjectURL(url);ok(img)};
+    img.onerror=fail;img.src=url;
+  });
+}
 const assetUrl=id=>data['img/'+id]||'';
 window.claude={use:async n=>n==='db'?sdb:n==='assets'?sassets:{canEdit:async()=>!!token}};
 </script>
@@ -218,7 +229,7 @@ function render(){
     edit.onclick=async()=>{tab('form');f.reset();editing=b;$('formTitle').textContent='تعديل: '+b.title;
       for(const k of ['title','color','p3','url'])if(b[k])f.elements[k].value=b[k];
       f.elements.free.value=b.free??pagesOf(b).length;$('save').disabled=true;
-      try{const d=await db.doc('full/'+b.id).get();if(editing!==b)return;f.elements.pages.value=(d.exists?d.data().pages:pagesOf(b)).join('\n---\n');$('save').disabled=false}
+      try{const d=await db.doc('full/'+b.id).get();if(editing!==b)return;f.elements.pages.value=(d.exists?d.data().pages:pagesOf(b)).map(hide).join('\n---\n');$('save').disabled=false}
       catch{$('status').textContent='تعذّر تحميل الصفحات، أعد المحاولة'}};
     del.onclick=async()=>{
       if(del.textContent==='حذف'){del.textContent='تأكيد الحذف';return}
@@ -229,11 +240,23 @@ function render(){
 }
 const pagesOf=b=>Array.isArray(b.pages)?b.pages:[b.p1,b.p2].filter(Boolean);
 function page(v){
+  const before=n,old=$('page').cloneNode(true);
+  $('turn')?.remove();draw(v);
+  if(calm||!before||!n||before===n)return;
+  old.id='turn';$('page').after(old);
+  const flat='translateZ(3px) rotateY(0deg)',up='translateZ(3px) rotateY(115deg)',time={duration:750,easing:'cubic-bezier(.45,.05,.3,1)'};
+  let turn;
+  if(n>before)turn=old.animate([{transform:flat,opacity:1},{opacity:1,offset:.6},{transform:up,opacity:0}],{...time,fill:'forwards'});
+  else{old.style.transform='translateZ(.5px)';turn=$('page').animate([{transform:up,opacity:0},{opacity:1,offset:.4},{transform:flat,opacity:1}],time)}
+  turn.onfinish=()=>old.remove();
+}
+function draw(v){
   const list=pagesOf(cur),end=list.length+1;
   n=Math.max(0,Math.min(end,v));
   $('vol').classList.toggle('open',n>0);$('prev').disabled=!n;$('next').disabled=n===end;
   if(!n)return;
-  const p=$('page');p.textContent=n<end?list[n-1]:(cur.p3||'اشترِ الكتاب لتعرف التكملة');p.scrollTop=0;requestAnimationFrame(fit);
+  const p=$('page');p.style.padding='';const body=n<end?list[n-1]:(cur.p3||'اشترِ الكتاب لتعرف التكملة');
+  if(body.startsWith('data:image/')){const img=el('img');img.src=body;img.alt='صفحة '+n;img.style.cssText='width:100%;height:100%;flex:none;display:block;object-fit:fill;border-radius:4px';p.style.padding='0';p.replaceChildren(img)}else p.textContent=body;p.scrollTop=0;requestAnimationFrame(fit);
   if(n===end){
     const o=el('button','','اطلب الكتاب');o.style.cssText='display:block;margin:24px auto;background:#7b1f35;color:#fff';o.onclick=order;p.append(o);
     if(/^https:\/\//.test(cur.url||'')){const a=el('a','','الشراء من المتجر');a.href=cur.url;a.target='_blank';a.rel='noopener';a.style.color='#7b1f35';p.append(a)}
@@ -291,11 +314,29 @@ function burst(node){
   }
 }
 $('adminBtn').onclick=()=>$('admin').hidden=false;$('leave').onclick=()=>$('admin').hidden=true;
-f.onreset=()=>{editing=null;$('save').disabled=false;$('formTitle').textContent='كتاب جديد';$('status').textContent=''};
+const pics=new Map();let count=0;
+function hide(x){if(!x.startsWith('data:image/'))return x;const key='[صورة '+(++count)+']';pics.set(key,x);return key}
+async function shrink(file){
+  const img=await readImage(file),k=Math.min(1,1100/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=img.width*k;c.height=img.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.75);
+}
+f.elements.shots.onchange=async e=>{
+  $('save').disabled=true;$('status').textContent='جارٍ تجهيز الصور…';
+  try{
+    for(const file of [...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))){
+      const key=hide(await shrink(file)),box=f.elements.pages;
+      box.value+=(box.value.trim()?'\n---\n':'')+key;
+    }
+    $('status').textContent='أُضيفت الصور إلى الصفحات، اضغط حفظ الكتاب';
+  }catch(err){$('status').textContent=err.message}
+  e.target.value='';$('save').disabled=false;
+};
+f.onreset=()=>{pics.clear();count=0;editing=null;$('save').disabled=false;$('formTitle').textContent='كتاب جديد';$('status').textContent=''};
 f.onsubmit=async e=>{
   e.preventDefault();$('save').disabled=true;$('status').textContent='جارٍ الحفظ…';
   const v=f.elements,old=editing;
-  const all=v.pages.value.split(/^\s*---\s*$/m).map(x=>x.trim()).filter(Boolean),id=old?old.id:'b'+Date.now();
+  const all=v.pages.value.split(/^\s*---\s*$/m).map(x=>x.trim()).filter(Boolean).map(x=>pics.get(x)||x),id=old?old.id:'b'+Date.now();
   const data={pages:all.slice(0,+v.free.value),title:v.title.value,color:v.color.value,free:+v.free.value,p3:v.p3.value,url:v.url.value,cover:v.noimg.checked?'':old?.cover||'',at:old?.at||Date.now()};
   try{
     const file=v.image.files[0];
